@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 const { preguntas } = JSON.parse(readFileSync('src/data/preguntas-ciencias.json', 'utf8'));
 const GROQ = 'https://api.groq.com/**';
 
+const parte = (content: string) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
+
 const opciones = (page: Page) => page.locator('#opciones button');
 
 async function preguntaActual(page: Page) {
@@ -58,7 +60,6 @@ test('con clave propia, la pista no le pasa la respuesta a la IA', async ({ page
   const pedidos: { clave: string | undefined; cuerpo: string }[] = [];
   await page.route(GROQ, async (ruta) => {
     pedidos.push({ clave: ruta.request().headers().authorization, cuerpo: ruta.request().postData() ?? '' });
-    const parte = (content: string) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
     await ruta.fulfill({ contentType: 'text/event-stream', body: `${parte('Pensá en ')}${parte('la energía.')}data: [DONE]\n\n` });
   });
 
@@ -89,7 +90,7 @@ test('si Groq rechaza la clave, lo dice', async ({ page }) => {
   await page.route(GROQ, (ruta) => ruta.fulfill({ status: 401, body: '{}' }));
   await comenzar(page, 'clave-vencida');
   await page.getByRole('button', { name: 'Dame una pista' }).click();
-  await expect(page.locator('#ai-text')).toHaveText('Groq rechazó tu clave. Revisala en la pantalla inicial.');
+  await expect(page.locator('#ai-text')).toHaveText('Groq rechazó tu clave. Corregila en «Mi clave de Groq».');
   await expect(page.locator('#ai-loading')).toBeHidden();
 });
 
@@ -106,4 +107,53 @@ test('si se acaba el tiempo, la pregunta cuenta como incorrecta', async ({ page 
   await page.clock.runFor(121_000);
   await expect(page.locator('#feedback')).toContainText('✗ Incorrecto');
   await expect(page.locator('#btn-next')).toBeVisible();
+});
+
+test('se puede corregir la clave sin perder las respuestas', async ({ page }) => {
+  await page.route(GROQ, (ruta) =>
+    ruta.request().headers().authorization === 'Bearer clave-buena'
+      ? ruta.fulfill({ contentType: 'text/event-stream', body: parte('Ahora sí.') })
+      : ruta.fulfill({ status: 401, body: '{}' }),
+  );
+  await comenzar(page);
+  await opciones(page).first().click();
+  await page.locator('#btn-next').click();
+
+  await page.getByText('Mi clave de Groq').click();
+  await page.getByLabel('Nueva clave').fill('clave-buena');
+  await page.getByRole('button', { name: 'Usar esta clave' }).click();
+  await page.getByRole('button', { name: 'Dame una pista' }).click();
+
+  await expect(page.locator('#ai-text')).toHaveText('Ahora sí.');
+  await expect(page.getByRole('button', { name: 'Explicá la respuesta' })).toBeHidden();
+  await expect(page.locator('#q-counter')).toHaveText('Pregunta 2 de 10');
+});
+
+test('una pista pendiente no aparece en la pregunta siguiente', async ({ page }) => {
+  let responder = () => {};
+  const permiso = new Promise<void>((resolve) => (responder = resolve));
+  await page.route(GROQ, async (ruta) => {
+    await permiso;
+    await ruta.fulfill({ contentType: 'text/event-stream', body: parte('Pista vieja') }).catch(() => {});
+  });
+
+  await comenzar(page, 'clave-de-prueba');
+  await page.getByRole('button', { name: 'Dame una pista' }).click();
+  await expect(page.locator('#ai-loading')).toBeVisible();
+  await opciones(page).first().click();
+  await page.locator('#btn-next').click();
+
+  await expect(page.locator('#ai-loading')).toBeHidden();
+  responder();
+  await page.waitForTimeout(300);
+  await expect(page.locator('#ai-text')).toHaveText('');
+});
+
+test('si la respuesta se corta, se conserva lo que llegó', async ({ page }) => {
+  const corte = `data: no-es-json\n\ndata: {"choices":[]}\n\n${parte('a explicar.')}data: {"error":{"message":"x"}}\n\n`;
+  await page.route(GROQ, (ruta) => ruta.fulfill({ contentType: 'text/event-stream', body: parte('Empecemos ') + corte }));
+  await comenzar(page, 'clave-de-prueba');
+  await page.getByRole('button', { name: 'Dame una pista' }).click();
+  await expect(page.locator('#ai-text')).toHaveText('Empecemos a explicar. [La respuesta se cortó. Intentá de nuevo.]');
+  await expect(page.locator('#ai-loading')).toBeHidden();
 });

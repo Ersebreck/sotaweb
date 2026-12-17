@@ -5,17 +5,22 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BASE = '/sotaweb/';
-const TEXTO = /\.(html|js|mjs|ts|css|json|astro|md|yml)$/;
-const SECRETO = /gsk_[A-Za-z0-9]{4,}|sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}/;
+const SECRETO = /gsk[_](?!\.\.\.)|\bsk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}/;
 
-const publicados = readdirSync('dist', { recursive: true }).map((f) => join('dist', f));
-const versionados = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
-  .split('\n')
+const publicados = readdirSync('dist', { recursive: true })
+  .map((f) => join('dist', f))
+  .filter((f) => statSync(f).isFile());
+const versionados = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
+  .split('\0')
   .filter((f) => f && existsSync(f));
 
+function tieneClave(archivo) {
+  const contenido = readFileSync(archivo);
+  return !contenido.includes(0) && SECRETO.test(contenido.toString('utf8'));
+}
+
 test('no hay claves en el código ni en el sitio publicado', () => {
-  const conClave = [...versionados, ...publicados]
-    .filter((f) => TEXTO.test(f) && SECRETO.test(readFileSync(f, 'utf8')));
+  const conClave = [...versionados, ...publicados].filter(tieneClave);
   assert.deepEqual(conClave, [], 'todo lo que llega al navegador es público: revocá la clave y sacala del archivo');
 });
 
