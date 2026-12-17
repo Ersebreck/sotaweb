@@ -9,11 +9,19 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check:comments": "node scripts/check-comments.mjs",
+    "test:data": "node --test --test-reporter=dot tests/preguntas.test.mjs",
+    "test:site": "node --test --test-reporter=dot tests/sitio.test.mjs",
+    "test:browser": "playwright test",
+    "verify": "npm run check:comments && npm run test:data && npm run build && npm run test:site && npm run test:browser"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.1",
     "astro": "^7.0.3",
     "tailwindcss": "^4.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

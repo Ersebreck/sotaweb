@@ -38,7 +38,7 @@
 ## Sistema de IA (demo actual)
 - **Proveedor:** Groq (free tier) — llamadas directas desde el browser, sin backend
 - **Modelo:** `llama-3.3-70b-versatile`
-- **Clave:** hardcodeada (ofuscada) para el demo — a reemplazar por sistema de clave propia del usuario
+- **Clave:** la propia de cada estudiante, guardada solo en su navegador; sin clave, el simulacro funciona sin IA
 - **Streaming:** sí — respuestas aparecen token a token
 - **Acciones disponibles:** "¿Qué me pregunta?", "Dame una pista", "Explicá la respuesta", plan de estudio en resultados
 
@@ -50,7 +50,7 @@
 > Plan detallado (auditoría de fuentes en `Insumos/`, pipeline de extracción/imágenes/competencias): ver [`PLAN_SIMULACROS.md`](./PLAN_SIMULACROS.md).
 - [ ] Banco de preguntas por área (todas las 6 áreas del ICFES)
 - [ ] Preguntas reales de la Cartilla Sotavento
-- [ ] Sistema de "trae tu propia clave Groq"
+- [x] Sistema de "trae tu propia clave Groq"
 - [ ] Selección de área antes de empezar
 - [ ] Historial de resultados en localStorage
 

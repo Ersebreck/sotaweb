@@ -15,7 +15,7 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
 
 # macOS-specific files
 .DS_Store
@@ -26,3 +26,8 @@ insumos/
 
 # jetbrains setting folder
 .idea/
+
+# verificación
+evidencia/
+test-results/
+playwright-report/

@@ -23,6 +23,7 @@ npm run dev       # http://localhost:4321/sotaweb/
 | `npm run dev` | Levanta el servidor de desarrollo en `localhost:4321` |
 | `npm run build` | Genera el sitio estático de producción en `./dist/` |
 | `npm run preview` | Sirve el build de `./dist/` localmente, para probar antes de desplegar |
+| `npm run verify` | Corre todas las comprobaciones. La primera vez necesita `npx playwright install chromium` |
 | `npm run astro ...` | Corre comandos del CLI de Astro (`astro check`, `astro add`, etc.) |
 
 > El sitio usa `base: 'sotaweb'` en `astro.config.mjs`, así que en local corre bajo `/sotaweb/`, no en la raíz. Todos los enlaces y rutas de assets internos usan ese prefijo — ver [GUIA.md](./GUIA.md#base-path).

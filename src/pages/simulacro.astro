@@ -7,7 +7,6 @@ import Layout from '../layouts/Layout.astro';
   description="Simulacro de Ciencias Naturales con asistencia de IA. Pre-ICFES Popular Sotavento."
 >
 
-  <!-- SETUP SCREEN -->
   <div id="screen-setup" class="min-h-[90vh] flex flex-col items-center justify-center px-6 py-24">
     <div class="max-w-lg w-full">
       <p class="label-jacatra mb-4">Simulacro</p>
@@ -20,10 +19,23 @@ import Layout from '../layouts/Layout.astro';
       <div class="bg-cream-light border border-olive/20 rounded-sm p-6 mb-8 space-y-2 text-sm text-dark-muted">
         <p><span class="font-medium text-dark" id="setup-count">preguntas</span> reales de la Cartilla 2025 Sotavento</p>
         <p><span class="font-medium text-dark">2 minutos</span> por pregunta</p>
-        <p><span class="font-medium text-dark">IA disponible</span> para pistas y explicaciones</p>
+        <p><span class="font-medium text-dark">IA opcional</span> para pistas y explicaciones, con tu propia clave</p>
       </div>
 
-      <input id="groq-key-input" type="hidden" />
+      <div class="mb-8">
+        <label for="groq-key-input" class="block text-sm font-medium text-dark mb-2">Tu clave de Groq (opcional)</label>
+        <input
+          id="groq-key-input"
+          type="password"
+          autocomplete="off"
+          placeholder="gsk_..."
+          class="w-full px-4 py-3 bg-cream-light border border-olive/30 rounded-sm text-sm text-dark focus:border-olive focus:outline-none"
+        />
+        <p class="text-xs text-dark-muted mt-2 leading-relaxed">
+          Activa las pistas y explicaciones con IA. Podés crear una en <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="text-olive-dark underline">console.groq.com</a>.
+          Se guarda solo en este navegador: no la pongas en un computador compartido.
+        </p>
+      </div>
 
       <button
         id="btn-start"
@@ -34,10 +46,8 @@ import Layout from '../layouts/Layout.astro';
     </div>
   </div>
 
-  <!-- QUIZ SCREEN -->
   <div id="screen-quiz" class="hidden min-h-[90vh] flex flex-col">
 
-    <!-- Progress bar -->
     <div class="sticky top-[65px] z-40 bg-cream/95 backdrop-blur-sm border-b border-olive/20">
       <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -57,7 +67,6 @@ import Layout from '../layouts/Layout.astro';
 
     <div class="max-w-3xl mx-auto px-6 py-12 w-full flex-1">
 
-      <!-- Context box (shown only when the current question has shared contexto) -->
       <div id="context-box" class="hidden bg-dark rounded-sm p-6 mb-8">
         <p class="text-xs font-medium text-olive uppercase tracking-widest mb-3" id="context-label">Contexto</p>
         <p class="text-cream/80 text-sm leading-relaxed mb-4" id="context-texto"></p>
@@ -69,16 +78,13 @@ import Layout from '../layouts/Layout.astro';
         />
       </div>
 
-      <!-- Question: full width, so the enunciado gets room to breathe -->
       <div class="mb-8">
         <p class="text-xs font-medium text-dark-muted uppercase tracking-widest mb-3" id="q-numero">Pregunta 94</p>
         <p class="font-display text-xl font-semibold text-dark leading-snug" id="q-enunciado"></p>
       </div>
 
-      <!-- Two-column: answer options next to the AI panel -->
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
 
-        <!-- Left: options + feedback + next -->
         <div>
           <div id="opciones" class="space-y-3 mb-8"></div>
 
@@ -94,7 +100,6 @@ import Layout from '../layouts/Layout.astro';
           </div>
         </div>
 
-        <!-- Right: AI Panel (always visible, no toggle) -->
         <div class="border border-olive/20 rounded-sm overflow-hidden sticky top-32">
           <div class="flex items-center gap-2 px-5 py-4 bg-cream-light border-b border-olive/15">
             <span class="w-2 h-2 rounded-full bg-olive inline-block"></span>
@@ -103,7 +108,7 @@ import Layout from '../layouts/Layout.astro';
 
           <div class="p-5 bg-cream">
             <div id="no-key-msg" class="hidden text-sm text-dark-muted text-center py-4">
-              Ingresá tu clave Groq en la pantalla inicial para activar la IA.
+              Para usar la IA, poné tu clave acá abajo.
             </div>
 
             <div id="ai-actions" class="flex flex-col gap-3 mb-5">
@@ -127,6 +132,23 @@ import Layout from '../layouts/Layout.astro';
             </div>
 
             <div id="ai-loading" class="hidden text-xs text-dark-muted/60 italic">Pensando...</div>
+
+            <details id="panel-clave" class="border-t border-olive/15 mt-4 pt-4">
+              <summary class="text-xs font-medium text-dark cursor-pointer">Mi clave de Groq</summary>
+              <form id="form-clave" class="mt-3 flex flex-col gap-2">
+                <input
+                  id="nueva-clave"
+                  type="password"
+                  autocomplete="off"
+                  aria-label="Nueva clave"
+                  placeholder="gsk_..."
+                  class="w-full px-3 py-2 bg-cream-light border border-olive/30 rounded-sm text-xs text-dark focus:border-olive focus:outline-none"
+                />
+                <button class="px-4 py-2 bg-dark text-cream-light text-xs font-medium rounded-sm hover:bg-olive transition-colors">
+                  Usar esta clave
+                </button>
+              </form>
+            </details>
           </div>
         </div>
 
@@ -134,13 +156,11 @@ import Layout from '../layouts/Layout.astro';
     </div>
   </div>
 
-  <!-- RESULTS SCREEN -->
   <div id="screen-results" class="hidden max-w-3xl mx-auto px-6 py-24">
     <p class="label-jacatra mb-4">Resultado</p>
     <h2 class="font-display text-4xl font-semibold text-dark mb-2" id="result-score"></h2>
     <div class="w-10 h-0.5 bg-olive mb-10"></div>
 
-    <!-- Per-competencia breakdown: shows where the student is struggling -->
     <div id="competencia-breakdown" class="hidden mb-12">
       <p class="text-xs font-medium text-dark-muted uppercase tracking-widest mb-4">Desempeño por competencia</p>
       <div id="competencia-bars" class="space-y-3"></div>
@@ -148,7 +168,6 @@ import Layout from '../layouts/Layout.astro';
 
     <div id="result-review" class="space-y-6 mb-12"></div>
 
-    <!-- AI study recommendation -->
     <div id="ai-recomendacion-wrapper" class="hidden bg-dark rounded-sm p-8 mb-10">
       <div class="flex items-center gap-2 mb-4">
         <span class="w-2 h-2 rounded-full bg-olive inline-block"></span>
@@ -170,16 +189,13 @@ import Layout from '../layouts/Layout.astro';
   <script>
     import preguntasData from '../data/preguntas-ciencias.json';
     import competenciasData from '../data/competencias.json';
+    import { guardarClave, leerClave, responderEn } from '../lib/groq';
 
     const LETRAS = ['A', 'B', 'C', 'D'];
     const COMPETENCIAS_POR_ID = Object.fromEntries(
       competenciasData['ciencias-naturales'].competencias.map(c => [c.id, c])
     );
 
-    const DEFAULT_KEY = ['gsk_4Dqb', 'nz1Ocd', 'SO2RPW', 'oh1QWG', 'dyb3FY', 's1KLLP', 'QkVflU', 'Y1O6Ef', 'Ci0NGk'].join('');
-
-    // Sesión rápida: 10 preguntas por intento, balanceadas por competencia y
-    // mezcladas al azar (se rearma en cada "Comenzar"/"Intentar de nuevo").
     const CUPOS_POR_COMPETENCIA = {
       'uso-comprensivo': 3,
       'explicacion-de-fenomenos': 3,
@@ -213,14 +229,12 @@ import Layout from '../layouts/Layout.astro';
 
     document.getElementById('setup-count').textContent = `${TOTAL_SIMULACRO} preguntas`;
 
-    // State
     let qIndex = 0;
     let answers = [];
     let timerInterval = null;
     let timeLeft = 120;
-    let groqKey = localStorage.getItem('sotavento_groq_key') || DEFAULT_KEY;
+    let groqKey = leerClave();
 
-    // Elements
     const screens = {
       setup: document.getElementById('screen-setup'),
       quiz: document.getElementById('screen-quiz'),
@@ -232,13 +246,42 @@ import Layout from '../layouts/Layout.astro';
       screens[name].classList.remove('hidden');
     }
 
-    // --- SETUP ---
     const keyInput = document.getElementById('groq-key-input');
-    keyInput.value = localStorage.getItem('sotavento_groq_key') || DEFAULT_KEY;
+    keyInput.value = groqKey;
+
+    function usarClave(clave) {
+      groqKey = clave.trim();
+      guardarClave(groqKey);
+      keyInput.value = groqKey;
+    }
+
+    function mostrarAyudasDeIA() {
+      const yaRespondio = answers[qIndex] !== undefined;
+      document.getElementById('no-key-msg').classList.toggle('hidden', !!groqKey);
+      document.getElementById('ai-actions').classList.toggle('hidden', !groqKey);
+      document.getElementById('btn-explica').classList.toggle('hidden', !yaRespondio);
+    }
+
+    document.getElementById('form-clave').addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const campo = document.getElementById('nueva-clave');
+      usarClave(campo.value);
+      campo.value = '';
+      document.getElementById('panel-clave').open = false;
+      mostrarAyudasDeIA();
+    });
+
+    let consultaEnCurso = new AbortController();
+
+    function nuevaConsulta() {
+      consultaEnCurso.abort();
+      consultaEnCurso = new AbortController();
+      document.getElementById('ai-loading').classList.add('hidden');
+      return consultaEnCurso.signal;
+    }
 
     document.getElementById('btn-start').addEventListener('click', () => {
-      groqKey = keyInput.value.trim() || DEFAULT_KEY;
-      if (groqKey) localStorage.setItem('sotavento_groq_key', groqKey);
+      usarClave(keyInput.value);
       PREGUNTAS = pickSimulacro(preguntasData.preguntas, CUPOS_POR_COMPETENCIA);
       qIndex = 0;
       answers = [];
@@ -246,8 +289,8 @@ import Layout from '../layouts/Layout.astro';
       renderQuestion();
     });
 
-    // --- QUIZ ---
     function renderQuestion() {
+      nuevaConsulta();
       const q = PREGUNTAS[qIndex];
 
       document.getElementById('q-counter').textContent = `Pregunta ${qIndex + 1} de ${PREGUNTAS.length}`;
@@ -255,7 +298,6 @@ import Layout from '../layouts/Layout.astro';
       document.getElementById('q-numero').textContent = `Pregunta ${q.numero}`;
       document.getElementById('q-enunciado').textContent = q.enunciado;
 
-      // Context box: only shown when the question has shared contexto (texto and/or imagen)
       const contextBox = document.getElementById('context-box');
       const contextImagen = document.getElementById('context-imagen');
       if (q.contexto) {
@@ -273,7 +315,6 @@ import Layout from '../layouts/Layout.astro';
         contextBox.classList.add('hidden');
       }
 
-      // Options
       const opcionesEl = document.getElementById('opciones');
       opcionesEl.innerHTML = '';
       q.opciones.forEach((texto, i) => {
@@ -288,15 +329,12 @@ import Layout from '../layouts/Layout.astro';
         opcionesEl.appendChild(btn);
       });
 
-      // Reset state
       document.getElementById('feedback').classList.add('hidden');
       document.getElementById('btn-next').classList.add('hidden');
-      document.getElementById('btn-explica').classList.add('hidden');
       document.getElementById('ai-response').classList.add('hidden');
       document.getElementById('ai-text').textContent = '';
 
-      document.getElementById('no-key-msg').classList.toggle('hidden', !!groqKey);
-      document.getElementById('ai-actions').classList.toggle('hidden', !groqKey);
+      mostrarAyudasDeIA();
 
       startTimer();
     }
@@ -310,7 +348,6 @@ import Layout from '../layouts/Layout.astro';
       const q = PREGUNTAS[qIndex];
       const correct = i === q.correcta;
 
-      // Style options
       document.querySelectorAll('#opciones button').forEach((btn, idx) => {
         btn.disabled = true;
         if (idx === q.correcta) {
@@ -320,7 +357,6 @@ import Layout from '../layouts/Layout.astro';
         }
       });
 
-      // Feedback
       const feedbackEl = document.getElementById('feedback');
       feedbackEl.classList.remove('hidden');
       if (correct) {
@@ -331,8 +367,7 @@ import Layout from '../layouts/Layout.astro';
         feedbackEl.textContent = `✗ Incorrecto. La respuesta correcta es ${LETRAS[q.correcta]}.`;
       }
 
-      // Show explica + next
-      if (groqKey) document.getElementById('btn-explica').classList.remove('hidden');
+      mostrarAyudasDeIA();
       const nextBtn = document.getElementById('btn-next');
       nextBtn.classList.remove('hidden');
       nextBtn.textContent = qIndex < PREGUNTAS.length - 1 ? 'Siguiente pregunta →' : 'Ver resultados →';
@@ -347,7 +382,6 @@ import Layout from '../layouts/Layout.astro';
       }
     });
 
-    // --- TIMER ---
     function startTimer() {
       timeLeft = 120;
       updateTimer();
@@ -371,7 +405,6 @@ import Layout from '../layouts/Layout.astro';
         : 'text-sm font-medium text-dark tabular-nums';
     }
 
-    // --- AI HINTS ---
     document.querySelectorAll('.hint-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const type = btn.dataset.hint;
@@ -395,68 +428,31 @@ import Layout from '../layouts/Layout.astro';
     });
 
     async function callGroq(prompt) {
-      const responseEl = document.getElementById('ai-response');
-      const textEl = document.getElementById('ai-text');
+      const signal = nuevaConsulta();
       const loadingEl = document.getElementById('ai-loading');
-
-      responseEl.classList.remove('hidden');
+      document.getElementById('ai-response').classList.remove('hidden');
       loadingEl.classList.remove('hidden');
-      textEl.textContent = '';
-
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${groqKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            stream: true,
-            max_tokens: 250,
-            messages: [
-              {
-                role: 'system',
-                content: 'Sos tutor del Pre-ICFES Sotavento, un proceso comunitario gratuito en Ciudad Bolívar y Bosa, Bogotá. Ayudás a estudiantes populares a entender preguntas del ICFES. Tu lenguaje es claro, directo y sin condescendencia. Respondés siempre en español rioplatense colombiano.',
-              },
-              { role: 'user', content: prompt },
-            ],
-          }),
-        });
-
-        loadingEl.classList.add('hidden');
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const lines = decoder.decode(value).split('\n');
-          for (const line of lines) {
-            if (line.startsWith('data: ') && !line.includes('[DONE]')) {
-              try {
-                const delta = JSON.parse(line.slice(6)).choices[0]?.delta?.content || '';
-                textEl.textContent += delta;
-              } catch {}
-            }
-          }
-        }
-      } catch (e) {
-        loadingEl.classList.add('hidden');
-        textEl.textContent = 'Error al conectar con Groq. Revisá tu clave.';
-      }
+      await responderEn({
+        clave: groqKey,
+        sistema: 'Sos tutor del Pre-ICFES Sotavento, un proceso comunitario gratuito en Ciudad Bolívar y Bosa, Bogotá. Ayudás a estudiantes populares a entender preguntas del ICFES. Tu lenguaje es claro, directo y sin condescendencia. Respondés siempre en español rioplatense colombiano.',
+        prompt,
+        maxTokens: 250,
+        destino: document.getElementById('ai-text'),
+        signal,
+        alEmpezar: () => loadingEl.classList.add('hidden'),
+      });
+      if (!signal.aborted) loadingEl.classList.add('hidden');
     }
 
-    // --- RESULTS ---
     function showResults() {
       clearInterval(timerInterval);
+      nuevaConsulta();
+      document.getElementById('ai-recomendacion-wrapper').classList.add('hidden');
       showScreen('results');
 
       const correct = answers.filter((a, i) => a === PREGUNTAS[i].correcta).length;
       document.getElementById('result-score').textContent = `${correct} de ${PREGUNTAS.length} correctas`;
 
-      // Per-competencia breakdown — this is what lets us see where a student is struggling
       const porCompetencia = {};
       PREGUNTAS.forEach((q, i) => {
         const stats = porCompetencia[q.competencia] || (porCompetencia[q.competencia] = { correctas: 0, total: 0 });
@@ -517,38 +513,15 @@ import Layout from '../layouts/Layout.astro';
         const prompt = wrong.length === 0
           ? `Un estudiante del Pre-ICFES respondió correctamente todas las preguntas de este simulacro de Ciencias Naturales. Escribí un párrafo corto felicitándolo y sugerí un tema relacionado para profundizar.`
           : `Un estudiante del Pre-ICFES Sotavento se equivocó en estas preguntas de Ciencias Naturales:\n${wrong.map(q => `- Pregunta ${q.numero} (${q.componente}, competencia: ${COMPETENCIAS_POR_ID[q.competencia]?.nombre || q.competencia}): ${q.enunciado}`).join('\n')}\n\nEscribí un plan de estudio concreto de 3 pasos para que entienda estos temas. Sé específico sobre qué estudiar, agrupando por competencia si aplica.`;
-        callGroqSimple(prompt, 'ai-recomendacion');
-      }
-    }
-
-    async function callGroqSimple(prompt, targetId) {
-      const el = document.getElementById(targetId);
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            stream: true,
-            max_tokens: 300,
-            messages: [
-              { role: 'system', content: 'Sos tutor del Pre-ICFES Sotavento. Respondés en español claro y directo.' },
-              { role: 'user', content: prompt },
-            ],
-          }),
+        responderEn({
+          clave: groqKey,
+          sistema: 'Sos tutor del Pre-ICFES Sotavento. Respondés en español claro y directo.',
+          prompt,
+          maxTokens: 300,
+          destino: document.getElementById('ai-recomendacion'),
+          signal: nuevaConsulta(),
         });
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          for (const line of decoder.decode(value).split('\n')) {
-            if (line.startsWith('data: ') && !line.includes('[DONE]')) {
-              try { el.textContent += JSON.parse(line.slice(6)).choices[0]?.delta?.content || ''; } catch {}
-            }
-          }
-        }
-      } catch { el.textContent = 'Error al conectar con Groq.'; }
+      }
     }
 
     document.getElementById('btn-retry').addEventListener('click', () => {
