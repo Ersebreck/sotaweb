@@ -339,7 +339,7 @@
       "numero": 80,
       "contexto": {
         "id": "ctx-079-080",
-        "texto": "Ver contexto de la pregunta 79 (misma gráfica \"Comportamiento de las hormonas a través del ciclo menstrual\").",
+        "texto": "Gráfica \"Comportamiento de las hormonas a través del ciclo menstrual\": muestra las curvas de LH, FSH, Progesterona y Estrógeno a lo largo de los días del ciclo (5, 10, 14, 22, 25), comparando un panel \"Sin anticonceptivos\" (con un pico marcado de LH/FSH alrededor del día 14 y una curva de progesterona que sube y baja en dos fases) contra un panel \"Con anticonceptivos\" (con LH y FSH aplanadas/suprimidas y progesterona sintética sostenida en un nivel alto y estable).",
         "imagen": null,
         "imagenAlt": null
       },

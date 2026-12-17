@@ -26,3 +26,8 @@ insumos/
 
 # jetbrains setting folder
 .idea/
+
+# verificación
+evidencia/
+test-results/
+playwright-report/

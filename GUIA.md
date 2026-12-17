@@ -121,9 +121,9 @@ Las preguntas que originalmente traían una figura (gráfica, tabla, diagrama) y
 
 ## Asistencia de IA (Groq)
 
-El panel de IA en el simulacro llama directamente a la API de Groq (`https://api.groq.com/openai/v1/chat/completions`, modelo `llama-3.3-70b-versatile`) desde el navegador, sin backend intermedio. La clave se guarda en `localStorage` (`sotavento_groq_key`) cuando el usuario ingresa la suya.
+El panel de IA en el simulacro llama directamente a la API de Groq (`https://api.groq.com/openai/v1/chat/completions`, modelo `llama-3.3-70b-versatile`) desde el navegador, sin backend intermedio. Cada estudiante puede poner su propia clave en la pantalla inicial. Se guarda solo en su navegador (`localStorage`, `sotavento_groq_key_propia`). Sin clave, el simulacro funciona igual, pero sin IA. El código está en `src/lib/groq.ts`.
 
-> **Nota de seguridad:** el demo actual trae una clave de Groq propia hardcodeada (ofuscada en el código) como fallback para que la IA funcione sin que el usuario tenga que conseguir su propia clave. Esto es deuda técnica conocida y documentada (ver `DESARROLLO.md`, roadmap Fase 2: "sistema de traé tu propia clave Groq"). **No agregues más claves reales al código fuente** — si necesitás una clave para probar localmente, usá tu propia clave de Groq pegándola en el input de la pantalla de setup; queda en tu `localStorage`, no en el repo.
+> **Nota de seguridad:** todo lo que llega al navegador es público, así que ninguna clave puede ir en el código, ni siquiera partida u ofuscada. `npm run verify` lo comprueba. Para ofrecer IA sin que cada estudiante traiga su clave haría falta un servidor intermedio con límites de uso.
 
 ## Tareas comunes
 
@@ -132,7 +132,7 @@ El panel de IA en el simulacro llama directamente a la API de Groq (`https://api
 2. Si va en la navegación principal, agregá la entrada en `navLinks` en `src/components/Nav.astro` — recordá el prefijo `/sotaweb/`.
 
 **Agregar o corregir preguntas del simulacro**
-1. Editá `src/data/preguntas-ciencias.json` siguiendo el esquema de arriba. El campo `competencia` tiene que existir en `src/data/competencias.json` para esa materia.
+1. Editá `src/data/preguntas-ciencias.json` siguiendo el esquema de arriba y corré `npm run test:data`. El campo `competencia` tiene que existir en `src/data/competencias.json` para esa materia.
 2. Los PDFs fuente están en `Insumos/` (no versionado — ver [PLAN_SIMULACROS.md](./PLAN_SIMULACROS.md) para la metodología de extracción y curación).
 
 **Cambiar colores, tipografías o el tono visual**
